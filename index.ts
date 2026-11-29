@@ -78,16 +78,13 @@ const handler = createToolHandler({
 export default defineTool({
   manifest: {
     pluginId: 'acedataGoogleSearch',
-    version: '0.1.1',
+    version: '0.1.2',
     name: { en: 'Ace Data Cloud Google Search', 'zh-CN': 'Ace Data Cloud 谷歌搜索' },
     description: {
       en: 'Search Google web, images, news, maps, places, and videos through Ace Data Cloud.',
       'zh-CN': '通过 Ace Data Cloud 搜索谷歌网页、图片、新闻、地图、地点和视频。'
     },
-    versionDescription: {
-      en: 'Keep optional type-specific filters blank until chosen',
-      'zh-CN': '按搜索类型选择可选筛选项，未选择时保持为空'
-    },
+    versionDescription: { en: 'Use product artwork for the plugin icon', 'zh-CN': '使用产品专属图标' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/GoogleSearchFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/GoogleSearchFastGPT#quick-start',
