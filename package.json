@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-google-search",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Ace Data Cloud Google Search for FastGPT",
   "type": "module",
   "main": "dist/index.js",
@@ -17,7 +17,7 @@
     "@fastgpt-plugin/sdk-factory": "0.0.1",
     "typescript": "5.9.3",
     "vitest": "4.0.18",
-    "zod": "4.3.6"
+    "zod": "4.6.6"
   },
   "engines": { "node": ">=22", "pnpm": ">=10" },
   "packageManager": "pnpm@10.28.2",

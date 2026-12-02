@@ -19,41 +19,43 @@ const secretSchema = z.object({
 
 const searchType = z.enum(['search', 'images', 'news', 'maps', 'places', 'videos']);
 
+const inputSchema = z.object({
+  query: z.string().trim().min(1).max(2048).meta({
+    title: 'Query',
+    description: 'Google search query.',
+    isToolParam: true
+  } satisfies InputSchemaMetaType),
+  searchType: searchType.default('search').meta({
+    title: 'Search type',
+    description: 'Web, image, news, maps, places, or video results.'
+  } satisfies InputSchemaMetaType),
+  number: z.number().int().min(1).max(100).default(3).meta({
+    title: 'Results to show',
+    description: 'The API may return more; the tool shows at most this many.'
+  } satisfies InputSchemaMetaType),
+  page: z.number().int().min(1).max(100).default(1).meta({
+    title: 'Page'
+  } satisfies InputSchemaMetaType),
+  country: z.string().trim().min(1).max(32).optional().meta({
+    title: 'Country code',
+    description: 'Optional country, for example us or cn.'
+  } satisfies InputSchemaMetaType),
+  language: z.string().trim().min(1).max(32).optional().meta({
+    title: 'Language code',
+    description: 'Optional language, for example en or zh.'
+  } satisfies InputSchemaMetaType),
+  timeRange: z.string().trim().max(8).optional().meta({
+    title: 'Time range',
+    description: 'Only for web search and news: h, d, w, m, y, or qdr:h/d/w/m/y. Leave blank otherwise.'
+  } satisfies InputSchemaMetaType),
+  imageSize: z.string().trim().max(8).optional().meta({
+    title: 'Image size',
+    description: 'Only for image search: large, medium, icon, or 2mp through 70mp. Leave blank otherwise.'
+  } satisfies InputSchemaMetaType)
+});
+
 const handler = createToolHandler({
-  inputSchema: z.object({
-    query: z.string().trim().min(1).max(2048).meta({
-      title: 'Query',
-      description: 'Google search query.',
-      isToolParam: true
-    } satisfies InputSchemaMetaType),
-    searchType: searchType.default('search').meta({
-      title: 'Search type',
-      description: 'Web, image, news, maps, places, or video results.'
-    } satisfies InputSchemaMetaType),
-    number: z.number().int().min(1).max(100).default(3).meta({
-      title: 'Results to show',
-      description: 'The API may return more; the tool shows at most this many.'
-    } satisfies InputSchemaMetaType),
-    page: z.number().int().min(1).max(100).default(1).meta({
-      title: 'Page'
-    } satisfies InputSchemaMetaType),
-    country: z.string().trim().min(1).max(32).optional().meta({
-      title: 'Country code',
-      description: 'Optional country, for example us or cn.'
-    } satisfies InputSchemaMetaType),
-    language: z.string().trim().min(1).max(32).optional().meta({
-      title: 'Language code',
-      description: 'Optional language, for example en or zh.'
-    } satisfies InputSchemaMetaType),
-    timeRange: z.string().trim().max(8).optional().meta({
-      title: 'Time range',
-      description: 'Only for web search and news: h, d, w, m, y, or qdr:h/d/w/m/y. Leave blank otherwise.'
-    } satisfies InputSchemaMetaType),
-    imageSize: z.string().trim().max(8).optional().meta({
-      title: 'Image size',
-      description: 'Only for image search: large, medium, icon, or 2mp through 70mp. Leave blank otherwise.'
-    } satisfies InputSchemaMetaType)
-  }),
+  inputSchema,
   outputSchema: z.object({
     query: z.string().meta({ title: 'Query' } satisfies OutputSchemaMetaType),
     searchType: searchType.meta({ title: 'Search type' } satisfies OutputSchemaMetaType),
@@ -72,19 +74,20 @@ const handler = createToolHandler({
     traceId: z.string().meta({ title: 'Trace ID' } satisfies OutputSchemaMetaType)
   }),
   secretSchema,
-  handler: async (input, ctx) => googleSearch(input, ctx.secrets?.apiKey ?? '')
+  // FastGPT can invoke the handler without first applying schema defaults.
+  handler: async (input, ctx) => googleSearch(inputSchema.parse(input), ctx.secrets?.apiKey ?? '')
 });
 
 export default defineTool({
   manifest: {
     pluginId: 'acedataGoogleSearch',
-    version: '0.1.2',
+    version: '0.1.3',
     name: { en: 'Ace Data Cloud Google Search', 'zh-CN': 'Ace Data Cloud 谷歌搜索' },
     description: {
       en: 'Search Google web, images, news, maps, places, and videos through Ace Data Cloud.',
       'zh-CN': '通过 Ace Data Cloud 搜索谷歌网页、图片、新闻、地图、地点和视频。'
     },
-    versionDescription: { en: 'Use product artwork for the plugin icon', 'zh-CN': '使用产品专属图标' },
+    versionDescription: { en: 'Honor search defaults in the FastGPT host', 'zh-CN': '兼容 FastGPT 宿主的搜索默认值' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/GoogleSearchFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/GoogleSearchFastGPT#quick-start',
