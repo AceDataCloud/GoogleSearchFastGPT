@@ -17,6 +17,8 @@
 
 以下截图展示插件安装，以及 **FastGPT Run Preview 中一次新调用**的结果。
 
+0.1.4 起，地图与地点分别读取对应结果。图片同时保留原图 URL、缩略图和像素尺寸，新闻保留公开日期，视频保留时长。网页搜索可另外返回 `answerBox`、`knowledgeGraph` 和 `relatedSearches`。
+
 ![FastGPT 插件状态 Normal，系统密钥已配置](assets/fastgpt-installed-configured.png)
 
 ![FastGPT 新调用及其结果](assets/fastgpt-host-result.png)

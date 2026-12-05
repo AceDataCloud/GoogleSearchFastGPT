@@ -54,3 +54,12 @@ test.each([
   await expect(tool.handler(input as never, context)).rejects.toThrow();
   expect(fetch).not.toHaveBeenCalled();
 });
+
+test('cleared optional locale fields are omitted from the request', async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({organic:[]}));
+  vi.stubGlobal('fetch',fetch);
+  const tool=plugin.getToolHandler();
+  const context={secrets:{apiKey:'fixture-key'}} as Parameters<typeof tool.handler>[1];
+  await tool.handler({query:'Test',country:' ',language:''} as never,context);
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({query:'Test',type:'search',number:3,page:1});
+});

@@ -53,3 +53,45 @@ test('HTTP errors never reflect provider body or API key', async () => {
   )));
   await expect(googleSearch(input, 'test-private-key')).rejects.toThrow('HTTP 403');
 });
+
+test('Maps uses its own list and keeps the previous Places fallback', () => {
+  const maps = {...input,searchType:'maps' as const};
+  const map = {title:'Map row',link:'https://example.com/map',latitude:47.6,longitude:-122.3,position:1};
+  const place = {title:'Place row',website:'https://example.com/place'};
+  expect(normalizeSearch({maps:[map],places:[place]},maps).items).toMatchObject([
+    {title:'Map row',url:'https://example.com/map',latitude:47.6,longitude:-122.3,position:1},
+  ]);
+  expect(normalizeSearch({maps:[],places:[place]},maps).items).toEqual([]);
+  expect(normalizeSearch({places:[place]},maps).items).toMatchObject([{title:'Place row'}]);
+  expect(normalizeSearch({maps:[map],places:[place]},{...input,searchType:'places'}).items)
+    .toMatchObject([{title:'Place row'}]);
+});
+
+test('image, news and video retain the type-specific fields', () => {
+  expect(normalizeSearch({images:[{title:'Photo',image_url:'https://example.com/full.png',
+    thumbnail_url:'https://example.com/thumb.jpg',image_width:2400,image_height:1600,position:1}]},
+    {...input,searchType:'images'}).items[0]).toMatchObject({
+      imageUrl:'https://example.com/full.png',thumbnailUrl:'https://example.com/thumb.jpg',
+      imageWidth:2400,imageHeight:1600,position:1,
+    });
+  expect(normalizeSearch({news:[{title:'Headline',date:'2 hours ago'}]},{...input,searchType:'news'}).items[0])
+    .toMatchObject({date:'2 hours ago'});
+  expect(normalizeSearch({videos:[{title:'Clip',duration:'13:04'}]},{...input,searchType:'videos'}).items[0])
+    .toMatchObject({duration:'13:04'});
+});
+
+test('a direct answer is usable when web search has no organic list', () => {
+  const result = normalizeSearch({
+    answer_box:{ title:'Test answer', answer:'42',link:'https://example.com/answer' },
+    knowledge_graph:{ title:'Test entity',description:'Context',description_link:'https://example.com/description' },
+    related_searches:[{query:'similar'},{query:''}],
+  },input);
+  expect(result).toMatchObject({
+    items:[],returnedCount:0,
+    answerBox:{title:'Test answer',answer:'42',url:'https://example.com/answer'},
+    knowledgeGraph:{title:'Test entity',description:'Context',url:'https://example.com/description'},
+    relatedSearches:['similar'],
+  });
+  expect(()=>normalizeSearch({organic:{},answer_box:{answer:'42'}},input)).toThrow('unexpected result shape');
+  expect(()=>normalizeSearch({},input)).toThrow('unexpected result shape');
+});

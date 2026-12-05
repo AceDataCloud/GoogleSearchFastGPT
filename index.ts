@@ -36,11 +36,11 @@ const inputSchema = z.object({
   page: z.number().int().min(1).max(100).default(1).meta({
     title: 'Page'
   } satisfies InputSchemaMetaType),
-  country: z.string().trim().min(1).max(32).optional().meta({
+  country: z.string().trim().max(32).optional().meta({
     title: 'Country code',
     description: 'Optional country, for example us or cn.'
   } satisfies InputSchemaMetaType),
-  language: z.string().trim().min(1).max(32).optional().meta({
+  language: z.string().trim().max(32).optional().meta({
     title: 'Language code',
     description: 'Optional language, for example en or zh.'
   } satisfies InputSchemaMetaType),
@@ -67,8 +67,21 @@ const handler = createToolHandler({
       source: z.string(),
       address: z.string(),
       latitude: z.number().nullable(),
-      longitude: z.number().nullable()
+      longitude: z.number().nullable(),
+      date: z.string().optional(),
+      position: z.number().optional(),
+      thumbnailUrl: z.string().optional(),
+      imageWidth: z.number().optional(),
+      imageHeight: z.number().optional(),
+      duration: z.string().optional()
     })).meta({ title: 'Results' } satisfies OutputSchemaMetaType),
+    answerBox: z.object({
+      title: z.string(), answer: z.string(), url: z.string()
+    }).optional().meta({ title: 'Direct answer' } satisfies OutputSchemaMetaType),
+    knowledgeGraph: z.object({
+      title: z.string(), description: z.string(), url: z.string()
+    }).optional().meta({ title: 'Knowledge panel' } satisfies OutputSchemaMetaType),
+    relatedSearches: z.array(z.string()).optional().meta({ title: 'Related searches' } satisfies OutputSchemaMetaType),
     returnedCount: z.number().int().meta({ title: 'API result count' } satisfies OutputSchemaMetaType),
     costCredits: z.number().nullable().meta({ title: 'Reported Credits' } satisfies OutputSchemaMetaType),
     traceId: z.string().meta({ title: 'Trace ID' } satisfies OutputSchemaMetaType)
@@ -81,13 +94,13 @@ const handler = createToolHandler({
 export default defineTool({
   manifest: {
     pluginId: 'acedataGoogleSearch',
-    version: '0.1.3',
+    version: '0.1.4',
     name: { en: 'Ace Data Cloud Google Search', 'zh-CN': 'Ace Data Cloud 谷歌搜索' },
     description: {
       en: 'Search Google web, images, news, maps, places, and videos through Ace Data Cloud.',
       'zh-CN': '通过 Ace Data Cloud 搜索谷歌网页、图片、新闻、地图、地点和视频。'
     },
-    versionDescription: { en: 'Honor search defaults in the FastGPT host', 'zh-CN': '兼容 FastGPT 宿主的搜索默认值' },
+    versionDescription: { en: 'Return Maps results and preserve search metadata', 'zh-CN': '正确返回地图及搜索结果详情' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/GoogleSearchFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/GoogleSearchFastGPT#quick-start',
