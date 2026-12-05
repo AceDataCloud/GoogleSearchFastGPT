@@ -2,13 +2,13 @@
 
 # Ace Data Cloud Google Search for FastGPT
 
-Search Google web results through a FastGPT tool. The same plugin can also search images, news, maps, places, and videos. [简体中文](README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen&utm_content=googlesearchfastgpt_readme_pricing)
+Search Google web results through a FastGPT tool. The same plugin can also search images, news, maps, places, and videos. [简体中文](../README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen&utm_content=googlesearchfastgpt_readme_pricing)
 
 ## Quick start
 
 ### 1. Install the plugin
 
-Use FastGPT 4.15 or later and plugin version 0.1.1 or later. Once published, search FastGPT Marketplace for **Ace Data Cloud Google Search** and check the author is **Ace Data Cloud** before installing. Before Marketplace publication, a business or self-hosted FastGPT administrator can build and upload this repository's .pkg on the plugin management page. FastGPT Cloud does not currently support direct custom plugin uploads.
+Use FastGPT 4.15 or later. Search FastGPT Marketplace for **Ace Data Cloud Google Search** and check the author is **Ace Data Cloud** before installing. Use plugin version 0.1.3 or later so the search defaults work. If the Marketplace still supplies an older version, a business or self-hosted FastGPT administrator can build and upload this repository's .pkg on the plugin management page. FastGPT Cloud does not currently support direct custom plugin uploads.
 
 ### 2. Get the correct API key
 
@@ -31,6 +31,8 @@ In **Studio → Create Agent → Workflow**, start with **Process starts**. From
 | Page | 1 |
 
 Leave country, language, time range, and image size empty for the first run. In **Assigned Reply**, insert the tool's **items**, **returnedCount**, **costCredits**, and **traceId** outputs with the variable picker. Choose **Save Only**, then **Run Preview** once and open a URL in items. A web item includes title, URL, and snippet. This API is synchronous: there is no task ID or polling step.
+
+From 0.1.4, Maps returns the Maps result list and Places returns the Places list. Images keep their full-size URL, separate thumbnail, and dimensions. News can include a date, and videos can include a duration. Web results may also include `answerBox`, `knowledgeGraph`, and `relatedSearches`.
 
 The API may return more items than requested for some search types; the plugin shows at most **Results to show** and reports the full **API result count** separately. Check the Ace Data Cloud request record and Credits charge for this one query.
 

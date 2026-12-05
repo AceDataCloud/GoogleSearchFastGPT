@@ -20,6 +20,12 @@ export type SearchItem = {
   address: string;
   latitude: number | null;
   longitude: number | null;
+  date?: string;
+  position?: number;
+  thumbnailUrl?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  duration?: string;
 };
 
 export type SearchResult = {
@@ -29,6 +35,9 @@ export type SearchResult = {
   returnedCount: number;
   costCredits: number | null;
   traceId: string;
+  answerBox?: { title: string; answer: string; url: string };
+  knowledgeGraph?: { title: string; description: string; url: string };
+  relatedSearches?: string[];
 };
 
 function obj(value: unknown): Record<string, unknown> | null {
@@ -49,7 +58,7 @@ const responseKey: Record<SearchType, string> = {
   search: 'organic',
   images: 'images',
   news: 'news',
-  maps: 'places',
+  maps: 'maps',
   places: 'places',
   videos: 'videos'
 };
@@ -60,33 +69,71 @@ const imageSizes = new Set([
   '12mp', '15mp', '20mp', '40mp', '70mp'
 ]);
 
+function normalizeItem(value: unknown): SearchItem {
+  const item = obj(value) ?? {};
+  const date = str(item.date);
+  const position = num(item.position);
+  const thumbnailUrl = str(item.thumbnail_url);
+  const imageWidth = num(item.image_width);
+  const imageHeight = num(item.image_height);
+  const duration = str(item.duration);
+  return {
+    title: str(item.title) || str(item.name),
+    url: str(item.link) || str(item.website) || str(item.google_url),
+    snippet: str(item.snippet) || str(item.description),
+    imageUrl: str(item.image_url),
+    source: str(item.source),
+    address: str(item.address),
+    latitude: num(item.latitude),
+    longitude: num(item.longitude),
+    ...(date ? { date } : {}),
+    ...(position !== null ? { position } : {}),
+    ...(thumbnailUrl ? { thumbnailUrl } : {}),
+    ...(imageWidth !== null ? { imageWidth } : {}),
+    ...(imageHeight !== null ? { imageHeight } : {}),
+    ...(duration ? { duration } : {}),
+  };
+}
+
 export function normalizeSearch(body: unknown, input: SearchInput, traceId = ''): SearchResult {
   const data = obj(body);
   if (!data) throw new Error('Ace Data Cloud returned an invalid search response.');
   if (data.error || data.success === false) throw new Error('Search failed. Check the request trace in Ace Data Cloud.');
-  const raw = data[responseKey[input.searchType]];
-  if (!Array.isArray(raw)) throw new Error('Search returned an unexpected result shape.');
-  const items = raw.slice(0, input.number).map((value): SearchItem => {
-    const item = obj(value) ?? {};
-    return {
-      title: str(item.title) || str(item.name),
-      url: str(item.link) || str(item.website) || str(item.google_url),
-      snippet: str(item.snippet) || str(item.description),
-      imageUrl: str(item.image_url),
-      source: str(item.source),
-      address: str(item.address),
-      latitude: num(item.latitude),
-      longitude: num(item.longitude)
-    };
-  });
+
+  const responseItems = data[responseKey[input.searchType]];
+  // An explicit Maps list takes precedence over the previous Places fallback.
+  const raw = input.searchType === 'maps' && responseItems === undefined ? data.places : responseItems;
+  const answer = obj(data.answer_box);
+  const answerBox = answer && {
+    title: str(answer.title), answer: str(answer.answer) || str(answer.snippet), url: str(answer.link)
+  };
+  const graph = obj(data.knowledge_graph);
+  const knowledgeGraph = graph && {
+    title: str(graph.title), description: str(graph.description),
+    url: str(graph.description_link) || str(graph.website)
+  };
+  const relatedSearches = Array.isArray(data.related_searches)
+    ? data.related_searches.map((entry) => str(obj(entry)?.query)).filter(Boolean).slice(0, input.number)
+    : [];
+  const hasAnswer = answerBox && Object.values(answerBox).some(Boolean);
+  const hasGraph = knowledgeGraph && Object.values(knowledgeGraph).some(Boolean);
+  const supplementalOnly = input.searchType === 'search' && raw === undefined &&
+    (hasAnswer || hasGraph || relatedSearches.length > 0);
+  if (!Array.isArray(raw) && !supplementalOnly) {
+    throw new Error('Search returned an unexpected result shape.');
+  }
+  const rows = Array.isArray(raw) ? raw : [];
   const cost = obj(data.cost);
   return {
     query: input.query,
     searchType: input.searchType,
-    items,
-    returnedCount: raw.length,
+    items: rows.slice(0, input.number).map(normalizeItem),
+    returnedCount: rows.length,
     costCredits: num(cost?.amount),
-    traceId: str(data.trace_id) || traceId
+    traceId: str(data.trace_id) || traceId,
+    ...(answerBox && hasAnswer ? { answerBox } : {}),
+    ...(knowledgeGraph && hasGraph ? { knowledgeGraph } : {}),
+    ...(relatedSearches.length ? { relatedSearches } : {}),
   };
 }
 

@@ -30,6 +30,8 @@ In **Studio → Create Agent → Workflow**, start with **Process starts**. From
 
 Leave country, language, time range, and image size empty for the first run. In **Assigned Reply**, insert the tool's **items**, **returnedCount**, **costCredits**, and **traceId** outputs with the variable picker. Choose **Save Only**, then **Run Preview** once and open a URL in items. A web item includes title, URL, and snippet. This API is synchronous: there is no task ID or polling step.
 
+From 0.1.4, Maps returns the Maps result list and Places returns the Places list. Images keep their full-size URL, separate thumbnail, and dimensions. News can include a date, and videos can include a duration. Web results may also include `answerBox`, `knowledgeGraph`, and `relatedSearches`.
+
 The API may return more items than requested for some search types; the plugin shows at most **Results to show** and reports the full **API result count** separately. Check the Ace Data Cloud request record and Credits charge for this one query.
 
 The screenshots below show an installed plugin and **one new FastGPT-hosted call** in Run Preview.
